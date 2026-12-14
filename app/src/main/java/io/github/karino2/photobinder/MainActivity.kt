@@ -11,7 +11,6 @@ import android.graphics.Paint
 import android.graphics.PointF
 import android.net.Uri
 import android.os.Bundle
-import android.view.MotionEvent
 import android.view.View
 import android.widget.Button
 import android.widget.ImageView
@@ -27,6 +26,7 @@ import com.google.android.material.button.MaterialButton
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
+import kotlin.math.hypot
 
 class MainActivity : AppCompatActivity() {
 
@@ -242,9 +242,25 @@ class MainActivity : AppCompatActivity() {
             srcPoints[i * 2 + 1] = (overlayView.points[i].y - dy) / scale
         }
 
-        // Target: A4 aspect ratio (approx 1:1.414)
-        val resultWidth = 1000
-        val resultHeight = 1414
+        val x0 = srcPoints[0]
+        val y0 = srcPoints[1]
+        val x1 = srcPoints[2]
+        val y1 = srcPoints[3]
+        val x2 = srcPoints[4]
+        val y2 = srcPoints[5]
+        val x3 = srcPoints[6]
+        val y3 = srcPoints[7]
+
+        val topWidth = hypot(x1 - x0, y1 - y0)
+        val bottomWidth = hypot(x2 - x3, y2 - y3)
+        val targetWidth = maxOf(topWidth, bottomWidth)
+
+        val leftHeight = hypot(x3 - x0, y3 - y0)
+        val rightHeight = hypot(x2 - x1, y2 - y1)
+        val targetHeight = maxOf(leftHeight, rightHeight)
+
+        val resultWidth = maxOf(1, targetWidth.toInt())
+        val resultHeight = maxOf(1, targetHeight.toInt())
 
         val dstPoints = floatArrayOf(
             0f, 0f,
